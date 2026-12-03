@@ -25,7 +25,6 @@ class NotificationService {
 
   Future<void> init() async {
     tz.initializeTimeZones();
-    // Si quieres fijar zona horaria local de España por defecto:
     tz.setLocalLocation(tz.getLocation('Europe/Madrid'));
 
     const androidSettings =
@@ -41,6 +40,7 @@ class NotificationService {
     _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await androidPlugin?.requestNotificationsPermission();
+    await androidPlugin?.requestExactAlarmsPermission();
   }
 
   Duration _intervaloDesdeFrecuencia(String frecuencia) {
@@ -87,6 +87,10 @@ class NotificationService {
     final fin = tarea.dueDate;
     if (!cursor.isBefore(fin)) return;
 
+    debugPrint(
+      'PlanIt Notif -> tarea=${tarea.id}, active=${tarea.reminderActive}, completed=${tarea.completed}, cursor=$cursor, fin=$fin, tzLocal=${tz.local.name}',
+    );
+
     final intervalo = _intervaloDesdeFrecuencia(tarea.reminderFrequency);
     const details = NotificationDetails(android: _androidDetails);
 
@@ -101,10 +105,11 @@ class NotificationService {
           'Recordatorio (${tarea.taskType}) — vence el ${fin.day.toString().padLeft(2, '0')}/${fin.month.toString().padLeft(2, '0')} a las ${fin.hour.toString().padLeft(2, '0')}:${fin.minute.toString().padLeft(2, '0')}',
           scheduledDate,
           details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
         );
+        debugPrint('PlanIt Notif -> slot $slot programado para $scheduledDate');
       } catch (e) {
         debugPrint('No se pudo programar notificación slot $slot: $e');
         break;

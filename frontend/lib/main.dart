@@ -1,12 +1,18 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:planit_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:planit_app/features/home/presentation/screens/home_screen.dart';
 import 'package:planit_app/core/notifications/notification_service.dart';
-
-void main() async{
+import 'package:planit_app/theme/app_theme.dart';
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.instance.init();
   runApp(const MyApp());
+
+  unawaited(
+    NotificationService.instance.init().catchError((e) {
+      debugPrint('Error inicializando notificaciones: $e');
+    }),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -16,10 +22,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'PlanIt App',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system, // Cámbialo a ThemeMode.light si prefieres forzar el tema claro
       initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginScreen(),
