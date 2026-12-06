@@ -9,7 +9,7 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
 
-    //Metodo para buscar a uin usuario por su nombnre e el proceso de autenticacion
+    //Metodo para buscar a uin usuario por su nombre e el proceso de autenticacion
     Optional<User> findByUsername(String username);
     //Metodo para buscar a uin usuario por su email e el proceso de autenticacion
     Optional<User> findByEmail(String email);

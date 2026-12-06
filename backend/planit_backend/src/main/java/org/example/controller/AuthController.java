@@ -70,11 +70,11 @@ public class AuthController {
         String email = request.getEmail().trim().toLowerCase();
 
         if (userRepository.findByUsername(username).isPresent()) {
-            return ResponseEntity.badRequest().body("Error: El nombre de usuario ya está en uso.");
+            return ResponseEntity.badRequest().body("Error: El nombre de usuario ya esta en uso.");
         }
 
         if (userRepository.findByEmail(email).isPresent()) {
-            return ResponseEntity.badRequest().body("Error: El correo electrónico ya está registrado.");
+            return ResponseEntity.badRequest().body("Error: El correo electronico ya está registrado.");
         }
 
         User newUser = new User();

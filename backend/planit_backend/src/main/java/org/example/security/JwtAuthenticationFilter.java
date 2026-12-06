@@ -40,11 +40,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 System.out.println("Error al leer JWT: " + e.getMessage());
             }
         }
-        // Si tenemos el usuario pero aún no está autenticado en el contexto de seguridad
+        // Si tenemos el usuario pero aun no esta autenticado en el contexto de seguridad
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
-            // Si el token es válido, autenticamos al usuario manualmente
+            // Si el token es valido, autenticamos al usuario manualmente
             if (jwtUtil.validateToken(jwt, userDetails)) {
                 UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());

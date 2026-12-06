@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface TaskitemRepository extends JpaRepository<Taskitem, Integer> {
 
-    //Metodo util para buscar todas las tareas asociadas a una asignatura específica
+    //Metodo util para buscar todas las tareas asociadas a una asignatura especifica
     List<Taskitem> findBySubjectId(Integer subjectId);
 
     //Metodo para buscar todas las tareas asociadas al usuario

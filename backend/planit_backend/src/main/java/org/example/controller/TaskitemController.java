@@ -22,7 +22,7 @@ public class TaskitemController {
     @Autowired
     private UserRepository userRepository;
 
-    // Método auxiliar para obtener el usuario autenticado actual desde el token JWT
+    // Metodo auxiliar para obtener el usuario autenticado actual desde el token JWT
     private User getAuthenticatedUser(Authentication authentication) {
         String username = authentication.getName();
         return userRepository.findByUsername(username)

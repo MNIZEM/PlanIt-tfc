@@ -38,7 +38,7 @@ public class Taskitem {
     @Column(name = "subject_id", nullable = false)
     private Integer subjectId;
 
-    // Relación con el usuario autenticado
+    // Relacion con el usuario autenticado
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

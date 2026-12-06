@@ -20,7 +20,7 @@ public class SubjectController {
     @Autowired
     private UserRepository userRepository; // Inyectamos UserRepository para buscar al usuario por su token
 
-    // Método auxiliar para obtener el usuario autenticado actual desde el token JWT
+    // Metodo auxiliar para obtener el usuario autenticado actual desde el token JWT
     private User getAuthenticatedUser(Authentication authentication) {
         String username = authentication.getName();
         return userRepository.findByUsername(username)
@@ -34,7 +34,7 @@ public class SubjectController {
         return subjectRepository.findByUserId(user.getId());
     }
 
-    // Crear una nueva asignatura vinculada automáticamente al usuario autenticado
+    // Crear una nueva asignatura vinculada automaticamente al usuario autenticado
     @PostMapping
     public Subject createSubject(@RequestBody Subject subject, Authentication authentication) {
         User user = getAuthenticatedUser(authentication);
