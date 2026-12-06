@@ -58,17 +58,28 @@ public class AuthController {
         public void setPassword(String password) { this.password = password; }
     }
 
-    // Endpoint de Registro
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
-        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+        if (request.getUsername() == null || request.getUsername().isBlank()
+                || request.getEmail() == null || request.getEmail().isBlank()
+                || request.getPassword() == null || request.getPassword().isBlank()) {
+            return ResponseEntity.badRequest().body("Error: Todos los campos son obligatorios.");
+        }
+
+        String username = request.getUsername().trim();
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (userRepository.findByUsername(username).isPresent()) {
             return ResponseEntity.badRequest().body("Error: El nombre de usuario ya está en uso.");
         }
 
+        if (userRepository.findByEmail(email).isPresent()) {
+            return ResponseEntity.badRequest().body("Error: El correo electrónico ya está registrado.");
+        }
+
         User newUser = new User();
-        newUser.setUsername(request.getUsername());
-        newUser.setEmail(request.getEmail());
-        // Encriptamos la contraseña antes de guardarla en la base de datos
+        newUser.setUsername(username);
+        newUser.setEmail(email);
         newUser.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         userRepository.save(newUser);

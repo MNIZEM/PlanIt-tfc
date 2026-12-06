@@ -4,6 +4,7 @@ import 'package:planit_app/features/auth/presentation/screens/login_screen.dart'
 import 'package:planit_app/features/home/presentation/screens/home_screen.dart';
 import 'package:planit_app/core/notifications/notification_service.dart';
 import 'package:planit_app/theme/app_theme.dart';
+import 'package:planit_app/features/auth/presentation/screens/register_screen.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
@@ -29,6 +30,7 @@ class MyApp extends StatelessWidget {
       initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginScreen(),
+        '/register': (context) => const RegisterScreen(),
         '/home': (context) => const HomeScreen(),
       },
     );

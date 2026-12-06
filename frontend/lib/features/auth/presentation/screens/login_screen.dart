@@ -129,6 +129,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                      Navigator.of(context).pushNamed('/register');
+                    },
+                    child: const Text('¿No tienes cuenta? Regístrate'),
+                  ),
                 ],
               ),
             ),

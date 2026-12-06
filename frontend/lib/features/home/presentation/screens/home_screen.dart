@@ -5,6 +5,36 @@ import 'package:planit_app/features/subject/data/subject_service.dart';
 import 'package:planit_app/features/task/data/task_service.dart';
 import 'package:planit_app/core/notifications/notification_service.dart';
 
+const List<String> _paletaColores = [
+  '#3B82F6', // Azul
+  '#EF4444', // Rojo
+  '#10B981', // Verde
+  '#F59E0B', // Ámbar
+  '#8B5CF6', // Violeta
+  '#EC4899', // Rosa
+  '#06B6D4', // Cian
+  '#64748B', // Gris azulado
+];
+
+Color _colorDesdeHex(String? hex) {
+  if (hex == null || hex.trim().isEmpty) return const Color(0xFF3B82F6);
+  final limpio = hex.trim().replaceFirst('#', '');
+  final valor = limpio.length == 6 ? 'FF$limpio' : limpio;
+  return Color(int.tryParse(valor, radix: 16) ?? 0xFF3B82F6);
+}
+
+Color _colorDeAsignatura({
+  required int? subjectId,
+  required List<SubjectItem> asignaturas,
+}) {
+  for (final s in asignaturas) {
+    if (s.id == subjectId) {
+      return _colorDesdeHex(s.color);
+    }
+  }
+  return const Color(0xFF3B82F6);
+}
+
 
 String _formatearFechaCorta(DateTime fecha) {
   final dia = fecha.day.toString().padLeft(2, '0');
@@ -33,28 +63,37 @@ Widget _construirTileTarea({
   required Future<void> Function(TaskItem) onToggleCompletada,
   required Future<void> Function(TaskItem) onEliminarTarea,
   required VoidCallback onVerDetalle,
+  Color colorAsignatura = const Color(0xFF3B82F6),
 }) {
   return Card(
-    child: ListTile(
-      onTap: onVerDetalle,
-      leading: Checkbox(
-        value: tarea.completed,
-        onChanged: (_) => onToggleCompletada(tarea),
-      ),
-      title: Text(
-        tarea.title,
-        style: TextStyle(
-          decoration: tarea.completed ? TextDecoration.lineThrough : null,
-          color: tarea.completed
-              ? Theme.of(context).colorScheme.onSurfaceVariant
-              : null,
+    clipBehavior: Clip.antiAlias,
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: colorAsignatura, width: 6),
         ),
       ),
-      subtitle: Text(subtitulo),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        tooltip: 'Eliminar',
-        onPressed: () => onEliminarTarea(tarea),
+      child: ListTile(
+        onTap: onVerDetalle,
+        leading: Checkbox(
+          value: tarea.completed,
+          onChanged: (_) => onToggleCompletada(tarea),
+        ),
+        title: Text(
+          tarea.title,
+          style: TextStyle(
+            decoration: tarea.completed ? TextDecoration.lineThrough : null,
+            color: tarea.completed
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : null,
+          ),
+        ),
+        subtitle: Text(subtitulo),
+        trailing: IconButton(
+          icon: const Icon(Icons.delete_outline),
+          tooltip: 'Eliminar',
+          onPressed: () => onEliminarTarea(tarea),
+        ),
       ),
     ),
   );
@@ -449,6 +488,7 @@ class _PantallaGestionAsignaturasState
 
   Future<void> _abrirDialogoNuevaAsignatura() async {
     final controller = TextEditingController();
+    String colorElegido = _paletaColores.first;
     bool guardando = false;
 
     await showDialog<void>(
@@ -458,12 +498,50 @@ class _PantallaGestionAsignaturasState
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
               title: const Text('Nueva asignatura'),
-              content: TextField(
-                controller: controller,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre',
-                  hintText: 'Ej. Cálculo, Bases de datos...',
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Nombre',
+                        hintText: 'Ej. Cálculo, Bases de datos...',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Elige un color'),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: _paletaColores.map((hex) {
+                        final color = _colorDesdeHex(hex);
+                        final seleccionada =
+                            colorElegido.toUpperCase() == hex.toUpperCase();
+                        return GestureDetector(
+                          onTap: () =>
+                              setDialogState(() => colorElegido = hex),
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                              border: seleccionada
+                                  ? Border.all(color: Colors.black, width: 2.5)
+                                  : null,
+                            ),
+                            child: seleccionada
+                                ? const Icon(Icons.check, color: Colors.white, size: 18)
+                                : null,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
               ),
               actions: [
@@ -480,7 +558,10 @@ class _PantallaGestionAsignaturasState
                     setDialogState(() => guardando = true);
                     try {
                       final creada = await widget.subjectService
-                          .createSubject(name: nombre);
+                          .createSubject(
+                        name: nombre,
+                        color: colorElegido,
+                      );
                       if (!mounted) return;
                       setState(() => _asignaturas.add(creada));
                       if (dialogCtx.mounted) {
@@ -542,7 +623,10 @@ class _PantallaGestionAsignaturasState
             final asignatura = _asignaturas[index];
             return Card(
               child: ListTile(
-                leading: const Icon(Icons.book_outlined),
+                leading: CircleAvatar(
+                  radius: 10,
+                  backgroundColor: _colorDesdeHex(asignatura.color),
+                ),
                 title: Text(asignatura.name),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),
@@ -643,6 +727,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final candidata = tarea.copyWith(completed: !tarea.completed);
     try {
       final guardada = await _taskService.updateTask(candidata);
+      if (!mounted) return;
+      _reemplazarTarea(guardada);
+
       if (guardada.completed) {
         await NotificationService.instance.cancelarNotificacionesTarea(guardada.id!);
       } else {
@@ -926,6 +1013,10 @@ class _InicioTab extends StatelessWidget {
                       context: context,
                       tarea: tarea,
                       subtitulo: subtitulo,
+                      colorAsignatura: _colorDeAsignatura(
+                        subjectId: tarea.subjectId,
+                        asignaturas: asignaturas,
+                      ),
                       onToggleCompletada: onToggleCompletada,
                       onEliminarTarea: onEliminarTarea,
                       onVerDetalle: () => _mostrarDetalleTarea(
