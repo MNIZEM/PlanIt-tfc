@@ -396,12 +396,15 @@ Future<void> mostrarDialogoNuevaTarea({
                     final creada = await taskService.createTask(nueva);
 
                     if (creada.reminderActive) {
-                      await NotificationService.instance
-                          .programarNotificacionesTarea(
-                        tarea: creada,
-                        fechaInicioPersonalizada:
-                        fechaInicioNotificaciones,
-                      );
+                      try {
+                        await NotificationService.instance
+                            .programarNotificacionesTarea(
+                          tarea: creada,
+                          fechaInicioPersonalizada: fechaInicioNotificaciones,
+                        );
+                      } catch (e) {
+                        debugPrint('Error al programar notificación: $e');
+                      }
                     }
 
                     onTareaCreada(creada);
@@ -416,6 +419,14 @@ Future<void> mostrarDialogoNuevaTarea({
                         content: Text(
                           'Error al guardar (${e.response?.statusCode ?? 'red'})',
                         ),
+                      ),
+                    );
+                  } catch (e) {
+                    if (!dialogCtx.mounted) return;
+                    setDialogState(() => guardando = false);
+                    ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                      SnackBar(
+                        content: Text('Error inesperado al guardar: $e'),
                       ),
                     );
                   }
