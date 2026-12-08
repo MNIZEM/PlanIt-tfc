@@ -105,7 +105,7 @@ class NotificationService {
           'Recordatorio (${tarea.taskType}) — vence el ${fin.day.toString().padLeft(2, '0')}/${fin.month.toString().padLeft(2, '0')} a las ${fin.hour.toString().padLeft(2, '0')}:${fin.minute.toString().padLeft(2, '0')}',
           scheduledDate,
           details,
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
         );
